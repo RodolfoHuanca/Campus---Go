@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>CampusGO - Navegación Inteligente</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+
+    #campusLabel {
+  margin-top: 1rem;
+  text-align: center;
+  background-color: #ffffff;
+  padding: 0.8rem;
+  border-radius: 8px;
+  box-shadow: 0 0 6px rgba(0,0,0,0.1);
+  color: #004080;
+  font-size: 1rem;
+  }
+
+
+
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      background-color: #004080;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    .container {
+      display: flex;
+      flex: 1;
+    }
+    .left-panel {
+      width: 40%;
+      padding: 2rem;
+      background-color: #ffffff;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .right-panel {
+      width: 60%;
+      padding: 2rem;
+      background-color: #e8edf3;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    h2 {
+      color: #004080;
+    }
+    form {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+    }
+    input, select, button {
+      margin-bottom: 1rem;
+      padding: 0.7rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #004080;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #0066cc;
+      transform: scale(1.05);
+    }
+    #mapContainer {
+      width: 100%;
+      height: 60%;
+      border-radius: 10px;
+      background-image: url('assets/img/mapa-campus.png'); /* reemplaza con tu imagen */
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      animation: fadeIn 1s ease-in-out;
+    }
+    #iaPanel {
+      margin-top: 2rem;
+      background-color: #ffffff;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 0 12px rgba(0,0,0,0.15);
+      animation: fadeIn 1s ease-in-out;
+    }
+    #iaPanel h3 {
+      margin-top: 0;
+      color: #004080;
+      font-size: 1.4rem;
+    }
+    .ia-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .ia-card {
+      background-color: #f0f4fc;
+      border-left: 5px solid #004080;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+    .ia-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 12px rgba(0,0,0,0.2);
+    }
+    .ia-card h4 {
+      margin: 0 0 0.5rem 0;
+      color: #004080;
+    }
+    .ia-card p {
+      font-size: 0.95rem;
+      margin-bottom: 0.8rem;
+    }
+    .ia-card button {
+      background-color: #004080;
+      color: white;
+      border: none;
+      padding: 0.5rem 0.8rem;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .ia-card button:hover {
+      background-color: #0066cc;
+    }
+    #resultado {
+      margin-top: 1rem;
+      font-weight: bold;
+      color: #004080;
+    }
+    footer {
+      background-color: #004080;
+      color: white;
+      text-align: center;
+      padding: 0.5rem;
+      font-size: 0.9rem;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Barra de estado simulada */
+    #statusBar {
+      background-color: #0066cc;
+      color: white;
+      padding: 0.5rem;
+      text-align: center;
+      font-size: 0.9rem;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { background-color: #0066cc; }
+      50% { background-color: #004080; }
+      100% { background-color: #0066cc; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    CampusGO - Navegación Inteligente
+  </header>
+
+  <div id="statusBar">🔄 Analizando datos en tiempo real... IA activa</div>
+
+  <div class="container">
+    <div class="left-panel">
+      <div>
+        <h2>Buscar Ruta</h2>
+        <form id="rutaForm">
+          <label for="inicio">Punto de inicio:</label>
+          <input type="text" id="inicio" name="inicio" placeholder="Ej: Entrada Principal" required>
+
+          <label for="fin">Destino:</label>
+          <input type="text" id="fin" name="fin" placeholder="Ej: Aula 101" required>
+
+          <button type="submit">Calcular Ruta</button>
+        </form>
+        <div id="resultado"></div>
+      </div>
+
+      <div id="iaPanel">
+        <h3>🤖 Recomendaciones Inteligentes en Tiempo Real</h3>
+        <p style="color:#333;">CampusGO analiza datos en vivo para mejorar tu experiencia de navegación:</p>
+        <div class="ia-grid">
+          <div class="ia-card">
+            <h4>🔓 Salones disponibles</h4>
+            <p>3 salones abiertos cerca de ti. Evita esperar por el encargado.</p>
+            <button>Ver salones abiertos</button>
+          </div>
+          <div class="ia-card">
+            <h4>📊 Análisis de ocupación</h4>
+            <p>Laboratorio A está al 90% de capacidad. Aula 101 tiene espacio libre.</p>
+            <button>Ver mapa de ocupación</button>
+          </div>
+          <div class="ia-card">
+            <h4>⚡ Estado técnico</h4>
+            <p>Oficina Docentes reporta baja señal WiFi. Aula 102 sin energía eléctrica.</p>
+            <button>Ver alertas técnicas</button>
+          </div>
+          <div class="ia-card">
+            <h4>🧍 Encargado presente</h4>
+            <p>Encargado de apertura no está en el pabellón B. Se recomienda ir al pabellón A.</p>
+            <button>Ver ubicación del encargado</button>
+          </div>
+          <div class="ia-card">
+            <h4>🚨 Alertas generales</h4>
+            <p>Se detectaron problemas de electricidad en el pabellón C.</p>
+            <button>Ver detalles</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+  <div id="mapContainer"></div>
+  <div id="campusLabel">
+    <h3>📍 Instituto Tecnológico Superior Unicampus</h3>
+  </div>
+</div>
+  
+
+  <footer>
+    © 2025 CampusGO | Proyecto académico con IA y optimización de rutas
+  </footer>
+
+  <script>
+    document.getElementById('rutaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inicio = document.getElementById('inicio').value;
+      const fin = document.getElementById('fin').value;
+
+      // Simulación de respuesta
+      document.getElementById('resultado').innerText =
+        `Ruta calculada desde "${inicio}" hasta "${fin}". (Simulado para presentación)`;
+    });
+  </script>
+</body>
+</html>
